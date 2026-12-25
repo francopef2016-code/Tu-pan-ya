@@ -116,6 +116,13 @@ button, input, select { font: inherit; color: inherit; }
   background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius);
   padding: 14px 16px; box-shadow: 0 1px 0 rgba(74, 47, 27, .04);
 }
+.card { overflow: hidden; }
+.card-media {
+  position: relative; margin: -14px -16px 0; aspect-ratio: 16 / 9;
+  display: grid; place-items: center; font-size: 3.2rem;
+  background: linear-gradient(135deg, var(--wheat), var(--cream));
+}
+.card-media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .card.in-cart { border-color: var(--amber); box-shadow: 0 0 0 1px var(--amber) inset; }
 .card h3 { margin: 0; font-size: 1.08rem; }
 .card .desc { margin: 3px 0 0; color: var(--muted); font-size: .9rem; }
@@ -427,6 +434,30 @@ button, input, select { font: inherit; color: inherit; }
   };
 
   /* =====================================================================
+     IMÁGENES
+     Poné las fotos en una carpeta "img" al lado de este index.html, con
+     estos nombres (JPG, PNG o WEBP). Si falta una foto, se muestra el
+     ícono de abajo. Para otra foto, cambiá el nombre o pegá una URL completa.
+     ===================================================================== */
+  var IMAGES = {
+    pan: 'img/pan.jpg', criollo: 'img/criollo.jpg', hojaldre: 'img/hojaldre.jpg',
+    viena: 'img/viena.jpg', hamb: 'img/hamburguesa.jpg', pizza: 'img/pizza.jpg', factura: 'img/facturas.jpg',
+
+    c1: 'img/combo-chico-completo.jpg',          c2: 'img/combo-chico-panchos-burgers.jpg',
+    c3: 'img/combo-chico-pizzas.jpg',            c4: 'img/combo-chico-burger-party.jpg',
+    c5: 'img/combo-chico-familiar.jpg',          c6: 'img/combo-chico-facturas-pizzas.jpg',
+    c7: 'img/combo-chico-merienda.jpg',          c8: 'img/combo-chico-completo-facturas.jpg',
+    c9: 'img/combo-chico-fiesta.jpg',
+
+    g1: 'img/combo-grande-panchos-burgers.jpg',  g2: 'img/combo-grande-merienda.jpg',
+    g3: 'img/combo-grande-facturas-pizzas.jpg',  g4: 'img/combo-grande-completo.jpg',
+    g5: 'img/combo-grande-mayorista.jpg'
+  };
+  var ICONS = {   // ícono de reemplazo cuando no hay foto
+    pan: '🍞', criollo: '🥖', hojaldre: '🥨', viena: '🌭', hamb: '🍔', pizza: '🍕', factura: '🥐'
+  };
+
+  /* =====================================================================
      PRODUCTOS
      unit: 'kg' | 'docena' | 'unidad' | 'combo'
      Los combos llevan "was" (valor suelto) y de ahí sale el ahorro.
@@ -574,6 +605,12 @@ button, input, select { font: inherit; color: inherit; }
   function cardHtml(p) {
     var isCombo = p.unit === 'combo';
     var html = '<article class="card' + (cart[p.id] ? ' in-cart' : '') + '" data-card="' + p.id + '">';
+    var icon = ICONS[p.id] || (p.id.charAt(0) === 'g' ? '📦' : '🎁');
+    html += '<div class="card-media"><span aria-hidden="true">' + icon + '</span>';
+    if (IMAGES[p.id]) {
+      html += '<img src="' + IMAGES[p.id] + '" alt="' + p.name + '" loading="lazy" onerror="this.remove()">';
+    }
+    html += '</div>';
     html += '<div><h3>' + p.name + '</h3><p class="desc">' + p.desc + '</p>';
     if (p.each) html += '<span class="each">' + p.each + '</span>';
     html += '</div>';
