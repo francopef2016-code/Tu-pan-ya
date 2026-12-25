@@ -1,0 +1,900 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Panificados · Catálogo y pedidos</title>
+<meta name="claude:search" content="Catálogo web de panificados (pan, criollos, hojaldre, facturas, pizzas, pan viena y de hamburguesa) con combos chicos y grandes. Se eligen cantidades, se arma un carrito con compra mínima en combos y el pedido se envía por WhatsApp. Diseño cálido en tonos crema, marrón y dorado, pensado para el celular.">
+<meta name="theme-color" content="#4a2f1b">
+<meta name="description" content="Catálogo de panificados para clientes, comercios y revendedores. Armá tu pedido y envialo por WhatsApp.">
+<style>
+/* Panificados · catálogo y pedidos — estilos (mobile-first) */
+
+:root {
+  --cream: #fbf5ea;
+  --paper: #fffdf8;
+  --wheat: #f3e6c9;
+  --line: #eadfcb;
+  --brown: #4a2f1b;
+  --brown-2: #6b4a2a;
+  --muted: #7a6656;
+  --amber: #c27a1c;
+  --amber-d: #a5650f;
+  --gold: #e9b44c;
+  --green: #1f9d55;
+  --green-d: #177a42;
+  --green-bg: #e3f5ea;
+  --red: #b3402a;
+  --radius: 16px;
+  --shadow: 0 6px 20px rgba(74, 47, 27, .12);
+  --serif: Georgia, "Times New Roman", serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  background: var(--cream);
+  color: var(--brown);
+  font: 16px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+body.has-cart { padding-bottom: calc(150px + env(safe-area-inset-bottom)); }
+body.no-scroll { overflow: hidden; }
+
+.wrap { max-width: 980px; margin: 0 auto; padding: 0 16px; }
+a { color: var(--amber-d); }
+button, input, select { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+
+/* ---------- Barra superior ---------- */
+.topbar {
+  background: var(--brown);
+  color: var(--cream);
+  padding-top: env(safe-area-inset-top);
+}
+.topbar-in { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 56px; }
+.brand { display: flex; align-items: center; gap: 8px; color: var(--cream); text-decoration: none; font: 700 1.2rem var(--serif); }
+.brand-mark { width: 28px; height: 28px; color: var(--gold); }
+.top-link {
+  color: var(--brown); background: var(--gold); text-decoration: none;
+  font-size: .85rem; font-weight: 700; padding: 8px 14px; border-radius: 999px; white-space: nowrap;
+}
+
+/* ---------- Hero ---------- */
+.hero {
+  background: linear-gradient(180deg, var(--wheat) 0%, var(--cream) 100%);
+  padding: 28px 0 22px;
+}
+.eyebrow { margin: 0 0 6px; font-size: .78rem; letter-spacing: .08em; text-transform: uppercase; font-weight: 700; color: var(--amber-d); }
+.eyebrow.light { color: var(--gold); }
+.hero h1 { margin: 0 0 8px; font: 700 1.85rem/1.15 var(--serif); }
+.lead { margin: 0 0 14px; color: var(--brown-2); font-size: 1.05rem; }
+.steps { list-style: none; margin: 0 0 16px; padding: 0; display: grid; gap: 8px; }
+.steps li { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: .95rem; }
+.steps span {
+  flex: none; width: 26px; height: 26px; border-radius: 50%;
+  background: var(--brown); color: var(--cream);
+  display: grid; place-items: center; font-size: .85rem;
+}
+.notice {
+  display: inline-block; margin: 0; padding: 8px 14px; border-radius: 12px;
+  background: var(--paper); border: 1px dashed var(--amber);
+  font-size: .85rem; color: var(--brown-2);
+}
+
+/* ---------- Pestañas ---------- */
+.tabs {
+  position: sticky; top: 0; z-index: 20;
+  background: rgba(251, 245, 234, .94);
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--line);
+}
+.tabs-in { display: flex; gap: 6px; padding-top: 10px; padding-bottom: 10px; overflow-x: auto; scrollbar-width: none; }
+.tabs-in::-webkit-scrollbar { display: none; }
+.tab {
+  flex: none; border: 1.5px solid var(--line); background: var(--paper); color: var(--brown-2);
+  padding: 9px 12px; border-radius: 999px; font-weight: 700; font-size: .86rem; cursor: pointer; white-space: nowrap;
+}
+.tab[aria-selected="true"] { background: var(--brown); border-color: var(--brown); color: var(--cream); }
+
+#catalogTop { scroll-margin-top: 64px; }
+.tab-note {
+  margin: 16px 0 6px; padding: 10px 14px; border-radius: 12px;
+  background: #fff3de; border: 1px solid #f0d9a8; color: var(--brown-2); font-size: .9rem;
+}
+.sub-title { margin: 22px 0 10px; font: 700 1.2rem var(--serif); color: var(--amber-d); }
+.sub-title:first-child { margin-top: 12px; }
+
+/* ---------- Tarjetas de producto ---------- */
+.grid { display: grid; gap: 12px; grid-template-columns: 1fr; margin-top: 12px; }
+.sub-title + .grid { margin-top: 0; }
+
+.card {
+  display: flex; flex-direction: column; gap: 12px;
+  background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius);
+  padding: 14px 16px; box-shadow: 0 1px 0 rgba(74, 47, 27, .04);
+}
+.card.in-cart { border-color: var(--amber); box-shadow: 0 0 0 1px var(--amber) inset; }
+.card h3 { margin: 0; font-size: 1.08rem; }
+.card .desc { margin: 3px 0 0; color: var(--muted); font-size: .9rem; }
+.card .each { display: block; margin-top: 2px; color: var(--muted); font-size: .85rem; }
+.card-buy { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
+.price strong { display: block; font: 700 1.4rem/1.1 var(--serif); }
+.price .unit { color: var(--muted); font-size: .82rem; }
+.was { margin-top: 6px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: .85rem; color: var(--muted); }
+.was s { text-decoration-thickness: 1.5px; }
+
+.save-badge {
+  display: inline-block; background: var(--green-bg); color: var(--green-d);
+  font-weight: 700; font-size: .8rem; padding: 3px 10px; border-radius: 999px; border: 1px solid #b7e2c6;
+}
+
+/* ---------- Botones ---------- */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  border: 0; border-radius: 999px; padding: 12px 20px; font-weight: 700; cursor: pointer;
+  text-decoration: none; text-align: center; line-height: 1.2;
+}
+.btn-primary { background: var(--brown); color: var(--cream); }
+.btn-primary:active { background: #35200f; }
+.btn-wa { background: var(--green); color: #fff; }
+.btn-wa:active { background: var(--green-d); }
+.btn-block { width: 100%; padding: 15px 20px; font-size: 1.02rem; }
+.btn.is-disabled, .btn[aria-disabled="true"] { background: #cdbfa9; color: #fff; cursor: not-allowed; pointer-events: none; }
+.btn-add { background: transparent; color: var(--amber-d); border: 2px solid var(--amber); padding: 9px 20px; }
+.btn-add:active { background: var(--amber); color: #fff; }
+
+.link-btn {
+  background: none; border: 0; padding: 6px 0; color: var(--amber-d); font-weight: 700; text-decoration: underline; cursor: pointer; font-size: .9rem;
+}
+.link-btn.danger { color: var(--red); }
+
+.stepper { display: inline-flex; align-items: center; background: var(--wheat); border-radius: 999px; padding: 3px; }
+.stepper button {
+  width: 38px; height: 38px; border: 0; border-radius: 50%; background: var(--paper); color: var(--amber-d);
+  font-size: 1.35rem; line-height: 1; cursor: pointer;
+}
+.stepper button:active { background: var(--amber); color: #fff; }
+.stepper output { min-width: 56px; text-align: center; font-weight: 700; font-variant-numeric: tabular-nums; padding: 0 4px; }
+
+/* ---------- Revendedor ---------- */
+#revendedor { margin-top: 34px; }
+.reseller {
+  display: grid; gap: 16px; align-items: center;
+  background: linear-gradient(135deg, #4a2f1b 0%, #7a4a1c 100%);
+  color: var(--cream); border-radius: 22px; padding: 22px 20px; box-shadow: var(--shadow);
+}
+.reseller h2 { margin: 0 0 6px; font: 700 1.6rem var(--serif); }
+.reseller p { margin: 0; color: #f1e3c8; }
+.reseller .btn { justify-self: start; }
+
+/* ---------- Pie ---------- */
+.footer { margin-top: 34px; padding: 22px 0 28px; background: var(--wheat); text-align: center; }
+.footer p { margin: 0 0 6px; }
+.footer .small { font-size: .82rem; color: var(--muted); }
+
+/* ---------- Carrito flotante ---------- */
+.cartbar {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
+  background: var(--paper); border-top: 1px solid var(--line); box-shadow: 0 -6px 24px rgba(74, 47, 27, .15);
+  padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+}
+.cartbar-in { max-width: 980px; margin: 0 auto; display: grid; gap: 8px; }
+.cb-progress .cb-msg { margin: 0 0 6px; font-size: .85rem; font-weight: 600; color: var(--brown-2); }
+.cb-progress.ok .cb-msg { color: var(--green-d); }
+.cb-row .btn { white-space: nowrap; }
+.cb-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.cb-info { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+.cb-count { color: var(--muted); font-size: .85rem; width: 100%; }
+.cb-total { font: 700 1.4rem/1 var(--serif); }
+
+.bar { height: 10px; background: var(--wheat); border-radius: 999px; overflow: hidden; }
+.bar > span { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--gold), var(--amber)); border-radius: 999px; transition: width .3s ease; }
+.ok .bar > span { background: var(--green); }
+
+/* ---------- Panel del pedido ---------- */
+.overlay { position: fixed; inset: 0; z-index: 50; background: rgba(40, 25, 14, .55); }
+.drawer {
+  position: fixed; z-index: 60; left: 0; right: 0; bottom: 0;
+  max-height: 92vh; max-height: 92dvh;
+  display: flex; flex-direction: column;
+  background: var(--paper); border-radius: 22px 22px 0 0; box-shadow: 0 -10px 40px rgba(0, 0, 0, .25);
+  animation: slide-up .25s ease-out;
+}
+.drawer-head { display: flex; align-items: center; justify-content: space-between; padding: 16px 18px 8px; }
+.drawer-head h2 { margin: 0; font: 700 1.4rem var(--serif); }
+.icon-btn { width: 40px; height: 40px; border: 0; border-radius: 50%; background: var(--wheat); font-size: 1.6rem; line-height: 1; cursor: pointer; }
+.drawer-body { padding: 0 18px 12px; overflow-y: auto; flex: 1; -webkit-overflow-scrolling: touch; }
+.drawer-foot { padding: 12px 18px calc(14px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); text-align: center; background: var(--paper); }
+
+.lines { list-style: none; margin: 0; padding: 0; }
+.line { display: grid; gap: 8px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.line-name { font-weight: 700; }
+.line-meta { display: block; color: var(--muted); font-size: .85rem; }
+.line-side { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.line-total { font-weight: 700; font-variant-numeric: tabular-nums; margin-left: auto; }
+.line-side .rm { border: 0; background: none; color: var(--red); font-size: 1.4rem; cursor: pointer; padding: 4px 8px; }
+.line .tag { display: inline-block; margin-left: 6px; font-size: .72rem; font-weight: 700; color: var(--amber-d); background: #fff3de; border-radius: 999px; padding: 2px 8px; vertical-align: middle; }
+
+.minbox { margin: 14px 0 4px; padding: 12px 14px; border-radius: 14px; background: #fff3de; border: 1px solid #f0d9a8; }
+.minbox.ok { background: var(--green-bg); border-color: #b7e2c6; }
+.minbox-msg { margin: 0 0 8px; font-weight: 700; font-size: .92rem; }
+.minbox.ok .minbox-msg { color: var(--green-d); }
+.minbox .link-btn { margin-top: 6px; }
+
+.totals { margin: 14px 0; padding: 12px 14px; background: var(--cream); border-radius: 14px; }
+.totals div { display: flex; justify-content: space-between; gap: 12px; padding: 3px 0; font-variant-numeric: tabular-nums; }
+.totals dt { color: var(--muted); }
+.totals dd { margin: 0; font-weight: 600; }
+.totals .save dt, .totals .save dd { color: var(--green-d); font-weight: 700; }
+.totals .grand { border-top: 1px solid var(--line); margin-top: 6px; padding-top: 8px; font-size: 1.15rem; }
+.totals .grand dt { color: var(--brown); font-weight: 700; }
+.totals .grand dd { font: 700 1.35rem var(--serif); }
+
+.form { margin-top: 18px; display: grid; gap: 14px; }
+.form h3 { margin: 0; font: 700 1.1rem var(--serif); }
+.form label { display: grid; gap: 6px; font-weight: 600; font-size: .9rem; }
+.form input, .form select {
+  width: 100%; padding: 12px 14px; border: 1.5px solid var(--line); border-radius: 12px; background: #fff; font-size: 1rem; font-weight: 400;
+}
+.form input:focus, .form select:focus { border-color: var(--amber); }
+.form .invalid { border-color: var(--red); }
+.err { color: var(--red); font-weight: 600; min-height: 0; }
+
+.hint { margin: 8px 0 2px; font-size: .85rem; color: var(--muted); }
+.hint.warn { color: var(--red); font-weight: 600; }
+
+@keyframes slide-up { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes slide-in { from { transform: translateX(40px); opacity: 0; } to { transform: none; opacity: 1; } }
+
+/* ---------- Pantallas más grandes ---------- */
+@media (min-width: 720px) {
+  .hero { padding: 44px 0 34px; }
+  .hero h1 { font-size: 2.5rem; }
+  .steps { grid-template-columns: repeat(3, auto); justify-content: start; gap: 24px; }
+  .grid { grid-template-columns: repeat(2, 1fr); gap: 14px; }
+  .reseller { grid-template-columns: 1fr auto; padding: 28px 32px; }
+  .reseller .btn { justify-self: end; }
+  .drawer {
+    top: 0; left: auto; width: 460px; max-height: none;
+    border-radius: 22px 0 0 22px; animation: slide-in .25s ease-out;
+  }
+  body.has-cart { padding-bottom: 120px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
+
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap topbar-in">
+    <a class="brand" href="#top" aria-label="Panificados, inicio">
+      <svg class="brand-mark" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M24 44V14"/><path d="M24 14c-4-1-6-4-6-8 4 1 6 4 6 8zM24 14c4-1 6-4 6-8-4 1-6 4-6 8z"/><path d="M24 26c-5-1-8-4-8-9 5 1 8 4 8 9zM24 26c5-1 8-4 8-9-5 1-8 4-8 9z"/><path d="M24 38c-5-1-8-4-8-9 5 1 8 4 8 9zM24 38c5-1 8-4 8-9-5 1-8 4-8 9z"/></svg>
+      <span>Panificados</span>
+    </a>
+    <a class="top-link" href="#revendedor">Quiero ser revendedor</a>
+  </div>
+</header>
+
+<main id="top">
+
+  <section class="hero">
+    <div class="wrap">
+      <p class="eyebrow">Clientes · Comercios · Revendedores</p>
+      <h1>Panificados para tu mesa y para tu negocio</h1>
+      <p class="lead">Elegí del catálogo, armá tu pedido y envialo directo a nuestro WhatsApp.</p>
+      <ol class="steps" aria-label="Cómo pedir">
+        <li><span>1</span> Elegí tus productos</li>
+        <li><span>2</span> Armá tu carrito</li>
+        <li><span>3</span> Enviá el pedido por WhatsApp</li>
+      </ol>
+      <p class="notice">Precios vigentes al <span data-price-date>13/11/2026</span>. Los precios pueden cambiar sin previo aviso.</p>
+    </div>
+  </section>
+
+  <nav class="tabs" id="tabs" role="tablist" aria-label="Secciones del catálogo">
+    <div class="wrap tabs-in">
+      <button type="button" class="tab" role="tab" data-act="tab" data-tab="sueltos" aria-selected="true">Sueltos</button>
+      <button type="button" class="tab" role="tab" data-act="tab" data-tab="chicos" aria-selected="false">Combos chicos</button>
+      <button type="button" class="tab" role="tab" data-act="tab" data-tab="grandes" aria-selected="false">Combos grandes</button>
+    </div>
+  </nav>
+
+  <div class="wrap">
+    <div id="catalogTop"></div>
+    <p class="tab-note" id="tabNote"></p>
+    <div id="catalog" role="tabpanel" aria-live="polite"></div>
+  </div>
+
+  <section class="wrap" id="revendedor">
+    <div class="reseller">
+      <div>
+        <p class="eyebrow light">Red de distribución</p>
+        <h2>Quiero ser revendedor</h2>
+        <p>¿Querés generar ingresos extra? Sumate a nuestra red de distribución y revendé panificados a tus clientes, tu barrio o tu comercio.</p>
+        <p><strong>Consultas: 3564-581110</strong></p>
+      </div>
+      <a class="btn btn-wa" target="_blank" rel="noopener" href="https://wa.me/5493564581110?text=Hola%2C%20quiero%20informaci%C3%B3n%20para%20revender%20panificados">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M12.04 2a9.9 9.9 0 0 0-8.44 15.1L2 22l5.04-1.58A9.9 9.9 0 1 0 12.04 2zm0 1.8a8.1 8.1 0 1 1-4.2 15l-.3-.18-2.99.94.97-2.9-.2-.31A8.1 8.1 0 0 1 12.04 3.8zm-3.1 3.9c-.2 0-.5.07-.76.35-.26.28-1 1-1 2.43s1.03 2.82 1.17 3.01c.14.2 2.02 3.2 5 4.36 2.47.97 2.97.78 3.5.73.54-.05 1.74-.71 1.98-1.4.25-.69.25-1.28.17-1.4-.07-.12-.27-.2-.57-.35-.3-.15-1.74-.86-2.01-.96-.27-.1-.47-.15-.67.15-.2.3-.77.96-.94 1.16-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.6.13-.13.3-.35.45-.52.15-.18.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.66-1.6-.91-2.19-.24-.57-.48-.5-.67-.5z"/></svg>
+        Quiero información
+      </a>
+    </div>
+  </section>
+
+</main>
+
+<footer class="footer">
+  <div class="wrap">
+    <p><strong>Teléfono / WhatsApp:</strong> <a href="https://wa.me/5493564581110" target="_blank" rel="noopener">3564-581110</a></p>
+    <p class="small">Precios vigentes al <span data-price-date>13/11/2026</span>. Los precios pueden cambiar sin previo aviso.</p>
+  </div>
+</footer>
+
+<!-- Carrito flotante -->
+<div class="cartbar" id="cartBar" hidden>
+  <div class="cartbar-in">
+    <div class="cb-progress" id="cbProgress" hidden>
+      <p class="cb-msg" id="cbMsg"></p>
+      <div class="bar"><span id="cbFill"></span></div>
+    </div>
+    <div class="cb-row">
+      <div class="cb-info">
+        <span class="cb-count" id="cbCount">0 productos</span>
+        <strong class="cb-total" id="cbTotal">$0</strong>
+        <span class="save-badge" id="cbSave" hidden></span>
+      </div>
+      <button type="button" class="btn btn-primary" id="openCart" data-act="open">Ver pedido</button>
+    </div>
+  </div>
+</div>
+
+<!-- Panel del pedido -->
+<div class="overlay" id="overlay" data-act="close" hidden></div>
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle" hidden>
+  <div class="drawer-head">
+    <h2 id="drawerTitle">Tu pedido</h2>
+    <button type="button" class="icon-btn" id="closeCart" data-act="close" aria-label="Cerrar">×</button>
+  </div>
+
+  <div class="drawer-body">
+    <ul class="lines" id="cartLines"></ul>
+
+    <div class="minbox" id="minBox" hidden>
+      <p class="minbox-msg" id="minMsg"></p>
+      <div class="bar"><span id="minFill"></span></div>
+      <button type="button" class="link-btn" id="minGo" data-act="goto-tab" data-tab="grandes">Ver combos grandes</button>
+    </div>
+
+    <dl class="totals" id="totals"></dl>
+
+    <form class="form" id="orderForm" novalidate>
+      <h3>Datos para el pedido</h3>
+      <label for="fNombre">Nombre y apellido / Comercio
+        <input type="text" id="fNombre" name="nombre" autocomplete="name" placeholder="Ej: Juan Pérez / Kiosco Don Juan">
+        <small class="err" data-err="fNombre"></small>
+      </label>
+      <label for="fTipo">Tipo de cliente
+        <select id="fTipo" name="tipo">
+          <option value="">Elegí una opción</option>
+          <option value="Consumidor final">Consumidor final</option>
+          <option value="Comercio">Comercio</option>
+          <option value="Revendedor">Revendedor</option>
+        </select>
+        <small class="err" data-err="fTipo"></small>
+      </label>
+      <label for="fZona">Dirección o zona de entrega
+        <input type="text" id="fZona" name="zona" autocomplete="street-address" placeholder="Ej: Calle 123, barrio Centro">
+        <small class="err" data-err="fZona"></small>
+      </label>
+    </form>
+  </div>
+
+  <div class="drawer-foot">
+    <a class="btn btn-wa btn-block is-disabled" id="sendBtn" target="_blank" rel="noopener" aria-disabled="true">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M12.04 2a9.9 9.9 0 0 0-8.44 15.1L2 22l5.04-1.58A9.9 9.9 0 1 0 12.04 2zm0 1.8a8.1 8.1 0 1 1-4.2 15l-.3-.18-2.99.94.97-2.9-.2-.31A8.1 8.1 0 0 1 12.04 3.8zm-3.1 3.9c-.2 0-.5.07-.76.35-.26.28-1 1-1 2.43s1.03 2.82 1.17 3.01c.14.2 2.02 3.2 5 4.36 2.47.97 2.97.78 3.5.73.54-.05 1.74-.71 1.98-1.4.25-.69.25-1.28.17-1.4-.07-.12-.27-.2-.57-.35-.3-.15-1.74-.86-2.01-.96-.27-.1-.47-.15-.67.15-.2.3-.77.96-.94 1.16-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.6.13-.13.3-.35.45-.52.15-.18.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.66-1.6-.91-2.19-.24-.57-.48-.5-.67-.5z"/></svg>
+      Enviar pedido por WhatsApp
+    </a>
+    <p class="hint" id="sendHint"></p>
+    <button type="button" class="link-btn danger" id="clearCart" data-act="clear">Vaciar carrito</button>
+  </div>
+</aside>
+
+<script>
+/* Panificados · catálogo y pedidos por WhatsApp
+   Para cambiar precios, combos, número de WhatsApp o el mínimo de compra,
+   editá solo las secciones CONFIGURACIÓN y PRODUCTOS de abajo. */
+(function () {
+  'use strict';
+
+  /* =====================================================================
+     CONFIGURACIÓN
+     ===================================================================== */
+  var WA_NUMBER = '5493564581110';      // +54 9 3564 58-1110
+  var MIN_COMBOS = 50000;               // mínimo en combos (chicos + grandes) para poder enviar el pedido
+  var PRICE_DATE = '13/11/2026';        // fecha de vigencia de los precios
+  var STORE_KEY = 'panificados_pedido_v1';
+
+  var TABS = {
+    sueltos: { label: 'Sueltos',        note: 'Panificados sueltos: sin compra mínima.' },
+    chicos:  { label: 'Combos chicos',  note: 'Compra mínima en combos: {min}. Se suma el total de todos los combos de tu carrito (chicos y grandes).' },
+    grandes: { label: 'Combos grandes', note: 'Ideales para revendedores y comercios. Compra mínima en combos: {min}.' }
+  };
+
+  /* =====================================================================
+     PRODUCTOS
+     unit: 'kg' | 'docena' | 'unidad' | 'combo'
+     Los combos llevan "was" (valor suelto) y de ahí sale el ahorro.
+     ===================================================================== */
+  var PRODUCTS = [
+    // --- Sueltos · Panes
+    { id: 'pan',      tab: 'sueltos', group: 'Panes', name: 'Pan',           desc: 'Pan de panadería, vendido por kilo.',      price: 2000, unit: 'kg' },
+    { id: 'criollo',  tab: 'sueltos', group: 'Panes', name: 'Criollo común', desc: 'Criollos clásicos, vendidos por kilo.',    price: 2600, unit: 'kg' },
+    { id: 'hojaldre', tab: 'sueltos', group: 'Panes', name: 'Hojaldre',      desc: 'Criollos de hojaldre, vendidos por kilo.', price: 3100, unit: 'kg' },
+    // --- Sueltos · Para armar y compartir
+    { id: 'viena',    tab: 'sueltos', group: 'Para armar y compartir', name: 'Pan viena',          desc: 'Docena (12 unidades).', each: '≈ $162 c/u', price: 1950, unit: 'docena' },
+    { id: 'hamb',     tab: 'sueltos', group: 'Para armar y compartir', name: 'Pan de hamburguesa', desc: 'Docena (12 unidades).', each: '≈ $175 c/u', price: 2100, unit: 'docena' },
+    { id: 'pizza',    tab: 'sueltos', group: 'Para armar y compartir', name: 'Pizzas',             desc: 'Precio por unidad.',                          price: 1000, unit: 'unidad' },
+    // --- Sueltos · Facturas
+    { id: 'factura',  tab: 'sueltos', group: 'Facturas', name: 'Facturas', desc: 'Docena (12 unidades).', each: '≈ $417 c/u', price: 5000, unit: 'docena' },
+
+    // --- Combos chicos
+    { id: 'c1', tab: 'chicos', name: 'Combo Completo',            desc: '1 docena de pan viena + 1 docena de pan de hamburguesa + 1 pizza',                                       price: 4550,  was: 5050,  unit: 'combo' },
+    { id: 'c2', tab: 'chicos', name: 'Combo Panchos y Burgers',   desc: '1 docena de pan viena + 1 docena de pan de hamburguesa',                                                  price: 3700,  was: 4050,  unit: 'combo' },
+    { id: 'c3', tab: 'chicos', name: 'Combo Pizzas x4',           desc: '4 pizzas',                                                                                                price: 3400,  was: 4000,  unit: 'combo' },
+    { id: 'c4', tab: 'chicos', name: 'Combo Burger Party',        desc: '2 docenas de pan de hamburguesa + 2 pizzas',                                                              price: 5500,  was: 6200,  unit: 'combo' },
+    { id: 'c5', tab: 'chicos', name: 'Combo Familiar',            desc: '2 docenas de pan viena + 2 de pan de hamburguesa + 2 pizzas',                                             price: 9100,  was: 10100, unit: 'combo' },
+    { id: 'c6', tab: 'chicos', name: 'Combo Facturas y Pizzas',   desc: '1 docena de facturas + 2 pizzas',                                                                         price: 6300,  was: 7000,  unit: 'combo' },
+    { id: 'c7', tab: 'chicos', name: 'Combo Merienda',            desc: '1 docena de facturas + 1 docena de pan viena',                                                            price: 6400,  was: 6950,  unit: 'combo' },
+    { id: 'c8', tab: 'chicos', name: 'Combo Completo + Facturas', desc: '1 docena de facturas + 1 docena de pan viena + 1 de pan de hamburguesa + 1 pizza',                        price: 9150,  was: 10050, unit: 'combo' },
+    { id: 'c9', tab: 'chicos', name: 'Combo Fiesta',              desc: '2 docenas de facturas + 1 docena de pan viena + 1 de pan de hamburguesa + 2 pizzas',                      price: 14600, was: 16050, unit: 'combo' },
+
+    // --- Combos grandes
+    { id: 'g1', tab: 'grandes', name: 'Combo Panchos y Burgers', desc: '14 docenas de pan viena + 14 docenas de pan de hamburguesa',                                              price: 51800,  was: 56700,  unit: 'combo' },
+    { id: 'g2', tab: 'grandes', name: 'Combo Merienda',          desc: '6 docenas de facturas + 13 docenas de pan viena',                                                         price: 51000,  was: 55350,  unit: 'combo' },
+    { id: 'g3', tab: 'grandes', name: 'Combo Facturas y Pizzas', desc: '7 docenas de facturas + 24 pizzas',                                                                       price: 52600,  was: 59000,  unit: 'combo' },
+    { id: 'g4', tab: 'grandes', name: 'Combo Completo',          desc: '5 docenas de facturas + 6 de pan viena + 6 de pan de hamburguesa + 10 pizzas',                            price: 53700,  was: 59300,  unit: 'combo' },
+    { id: 'g5', tab: 'grandes', name: 'Combo Mayorista',         desc: '8 docenas de facturas + 12 de pan viena + 12 de pan de hamburguesa + 24 pizzas',                          price: 101600, was: 112600, unit: 'combo' }
+  ];
+
+  /* =====================================================================
+     UTILIDADES
+     ===================================================================== */
+  var byId = {};
+  PRODUCTS.forEach(function (p) { byId[p.id] = p; });
+
+  function $(id) { return document.getElementById(id); }
+  function money(n) { return '$' + Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }
+  function num(q) { return String(q).replace('.', ','); }
+  function stepOf(p) { return p.unit === 'kg' ? 0.5 : 1; }
+
+  function qtyShort(p, q) { return p.unit === 'kg' ? num(q) + ' kg' : String(q); }
+  function qtyText(p, q) {
+    if (p.unit === 'kg') return num(q) + ' kg';
+    if (p.unit === 'docena') return q + (q === 1 ? ' docena' : ' docenas');
+    if (p.unit === 'combo') return q + (q === 1 ? ' combo' : ' combos');
+    return q + (q === 1 ? ' unidad' : ' unidades');
+  }
+  function unitLabel(p) {
+    return { kg: 'por kilo', docena: 'por docena', unidad: 'por unidad', combo: 'por combo' }[p.unit];
+  }
+
+  /* =====================================================================
+     ESTADO
+     ===================================================================== */
+  var cart = {};            // id -> cantidad
+  var currentTab = 'sueltos';
+  var els = {};
+
+  function save() {
+    try {
+      localStorage.setItem(STORE_KEY, JSON.stringify({ cart: cart, form: formValues() }));
+    } catch (e) { /* sin almacenamiento: la web funciona igual */ }
+  }
+
+  function load() {
+    try {
+      var d = JSON.parse(localStorage.getItem(STORE_KEY) || 'null');
+      if (!d) return;
+      if (d.cart) {
+        Object.keys(d.cart).forEach(function (id) {
+          var q = Number(d.cart[id]);
+          if (byId[id] && isFinite(q) && q > 0 && q < 1000) cart[id] = Math.round(q * 10) / 10;
+        });
+      }
+      if (d.form) {
+        els.fNombre.value = d.form.nombre || '';
+        els.fTipo.value = d.form.tipo || '';
+        els.fZona.value = d.form.zona || '';
+      }
+    } catch (e) { /* datos viejos o inválidos: se ignoran */ }
+  }
+
+  function formValues() {
+    return {
+      nombre: (els.fNombre.value || '').trim(),
+      tipo: els.fTipo.value || '',
+      zona: (els.fZona.value || '').trim()
+    };
+  }
+
+  /* =====================================================================
+     CÁLCULOS
+     ===================================================================== */
+  function calc() {
+    var r = { lines: [], sueltos: 0, combos: 0, ahorro: 0, nCombos: 0 };
+    PRODUCTS.forEach(function (p) {
+      var q = cart[p.id];
+      if (!q) return;
+      var sub = Math.round(p.price * q);
+      r.lines.push({ p: p, q: q, sub: sub });
+      if (p.unit === 'combo') {
+        r.combos += sub;
+        r.ahorro += (p.was - p.price) * q;
+        r.nCombos += q;
+      } else {
+        r.sueltos += sub;
+      }
+    });
+    r.total = r.sueltos + r.combos;
+    r.needsMin = r.nCombos > 0;
+    r.missing = r.needsMin ? Math.max(0, MIN_COMBOS - r.combos) : 0;
+    r.pct = r.needsMin ? Math.min(100, Math.round(r.combos / MIN_COMBOS * 100)) : 0;
+    return r;
+  }
+
+  function missingMsg(c) {
+    return 'Te faltan ' + money(c.missing) + ' en combos para habilitar el pedido mayorista';
+  }
+
+  /* =====================================================================
+     CATÁLOGO
+     ===================================================================== */
+  function zoneHtml(p) {
+    var q = cart[p.id] || 0;
+    if (!q) {
+      return '<button type="button" class="btn btn-add" data-act="add" data-id="' + p.id + '">Agregar</button>';
+    }
+    return stepperHtml(p, q);
+  }
+
+  function stepperHtml(p, q) {
+    return '<div class="stepper">' +
+      '<button type="button" data-act="dec" data-id="' + p.id + '" aria-label="Quitar uno de ' + p.name + '">−</button>' +
+      '<output aria-live="polite">' + qtyShort(p, q) + '</output>' +
+      '<button type="button" data-act="inc" data-id="' + p.id + '" aria-label="Sumar uno de ' + p.name + '">+</button>' +
+      '</div>';
+  }
+
+  function cardHtml(p) {
+    var isCombo = p.unit === 'combo';
+    var html = '<article class="card' + (cart[p.id] ? ' in-cart' : '') + '" data-card="' + p.id + '">';
+    html += '<div><h3>' + p.name + '</h3><p class="desc">' + p.desc + '</p>';
+    if (p.each) html += '<span class="each">' + p.each + '</span>';
+    html += '</div>';
+    html += '<div class="card-buy"><div>';
+    html += '<div class="price"><strong>' + money(p.price) + '</strong><span class="unit">' + unitLabel(p) + '</span></div>';
+    if (isCombo) {
+      html += '<div class="was"><s>Suelto ' + money(p.was) + '</s><span class="save-badge">Ahorrás ' + money(p.was - p.price) + '</span></div>';
+    }
+    html += '</div><div data-zone="' + p.id + '">' + zoneHtml(p) + '</div></div>';
+    html += '</article>';
+    return html;
+  }
+
+  function renderCatalog() {
+    var list = PRODUCTS.filter(function (p) { return p.tab === currentTab; });
+    var html = '';
+    if (currentTab === 'sueltos') {
+      var groups = [];
+      list.forEach(function (p) { if (groups.indexOf(p.group) < 0) groups.push(p.group); });
+      groups.forEach(function (g) {
+        html += '<h2 class="sub-title">' + g + '</h2><div class="grid">';
+        list.filter(function (p) { return p.group === g; }).forEach(function (p) { html += cardHtml(p); });
+        html += '</div>';
+      });
+    } else {
+      html += '<div class="grid">' + list.map(cardHtml).join('') + '</div>';
+    }
+    els.catalog.innerHTML = html;
+    els.tabNote.textContent = TABS[currentTab].note.replace('{min}', money(MIN_COMBOS));
+
+    var tabBtns = document.querySelectorAll('.tab');
+    for (var i = 0; i < tabBtns.length; i++) {
+      var on = tabBtns[i].getAttribute('data-tab') === currentTab;
+      tabBtns[i].setAttribute('aria-selected', on ? 'true' : 'false');
+    }
+  }
+
+  function updateCardZone(id) {
+    var zone = document.querySelector('[data-zone="' + id + '"]');
+    if (zone) zone.innerHTML = zoneHtml(byId[id]);
+    var card = document.querySelector('[data-card="' + id + '"]');
+    if (card) card.classList.toggle('in-cart', !!cart[id]);
+  }
+
+  function setTab(tab, scroll) {
+    if (!TABS[tab]) return;
+    currentTab = tab;
+    renderCatalog();
+    if (scroll) {
+      var top = els.catalogTop.getBoundingClientRect().top;
+      if (top < 0) els.catalogTop.scrollIntoView({ block: 'start' });
+    }
+  }
+
+  /* =====================================================================
+     CARRITO FLOTANTE
+     ===================================================================== */
+  function renderBar(c) {
+    var has = c.lines.length > 0;
+    els.cartBar.hidden = !has;
+    document.body.classList.toggle('has-cart', has);
+    if (!has) return;
+
+    els.cbCount.textContent = c.lines.length + (c.lines.length === 1 ? ' producto' : ' productos');
+    els.cbTotal.textContent = money(c.total);
+    els.cbSave.hidden = c.ahorro <= 0;
+    els.cbSave.textContent = 'Ahorrás ' + money(c.ahorro);
+
+    els.cbProgress.hidden = !c.needsMin;
+    if (c.needsMin) {
+      var ok = c.missing === 0;
+      els.cbProgress.classList.toggle('ok', ok);
+      els.cbMsg.textContent = ok ? '✓ Mínimo en combos alcanzado' : missingMsg(c);
+      els.cbFill.style.width = c.pct + '%';
+    }
+  }
+
+  /* =====================================================================
+     PANEL DEL PEDIDO
+     ===================================================================== */
+  function lineHtml(l) {
+    var p = l.p;
+    var meta = qtyText(p, l.q) + ' × ' + money(p.price);
+    return '<li class="line">' +
+      '<div><span class="line-name">' + p.name + '</span>' +
+      (p.unit === 'combo' ? '<span class="tag">Combo</span>' : '') +
+      '<span class="line-meta">' + meta + '</span></div>' +
+      '<div class="line-side">' + stepperHtml(p, l.q) +
+      '<span class="line-total">' + money(l.sub) + '</span>' +
+      '<button type="button" class="rm" data-act="rm" data-id="' + p.id + '" aria-label="Quitar ' + p.name + ' del pedido">×</button>' +
+      '</div></li>';
+  }
+
+  function totalsHtml(c) {
+    var h = '';
+    if (c.sueltos > 0) h += '<div><dt>Productos sueltos</dt><dd>' + money(c.sueltos) + '</dd></div>';
+    if (c.combos > 0) h += '<div><dt>Combos</dt><dd>' + money(c.combos) + '</dd></div>';
+    if (c.ahorro > 0) h += '<div class="save"><dt>Ahorrás con combos</dt><dd>' + money(c.ahorro) + '</dd></div>';
+    h += '<div class="grand"><dt>Total</dt><dd>' + money(c.total) + '</dd></div>';
+    return h;
+  }
+
+  function renderDrawer(c) {
+    if (!c.lines.length) {
+      els.cartLines.innerHTML = '<li class="line"><span class="line-meta">Tu pedido está vacío.</span></li>';
+    } else {
+      els.cartLines.innerHTML = c.lines.map(lineHtml).join('');
+    }
+
+    els.minBox.hidden = !c.needsMin;
+    if (c.needsMin) {
+      var ok = c.missing === 0;
+      els.minBox.classList.toggle('ok', ok);
+      els.minMsg.textContent = ok
+        ? '✓ ¡Listo! Llegaste al mínimo de ' + money(MIN_COMBOS) + ' en combos.'
+        : missingMsg(c) + ' (llevás ' + money(c.combos) + ' de ' + money(MIN_COMBOS) + ').';
+      els.minFill.style.width = c.pct + '%';
+      els.minGo.hidden = ok;
+    }
+
+    els.totals.innerHTML = totalsHtml(c);
+    renderSend(c);
+  }
+
+  function buildMessage(c) {
+    var f = formValues();
+    var L = [];
+    L.push('*Pedido de panificados*');
+    L.push('Cliente: ' + (f.nombre || '—'));
+    L.push('Tipo de cliente: ' + (f.tipo || '—'));
+    L.push('Entrega: ' + (f.zona || '—'));
+    L.push('');
+
+    var sueltos = c.lines.filter(function (l) { return l.p.unit !== 'combo'; });
+    var combos = c.lines.filter(function (l) { return l.p.unit === 'combo'; });
+
+    if (sueltos.length) {
+      L.push('*Productos sueltos*');
+      sueltos.forEach(function (l) {
+        L.push('• ' + l.p.name + ': ' + qtyText(l.p, l.q) + ' × ' + money(l.p.price) + ' = ' + money(l.sub));
+      });
+      L.push('');
+    }
+    if (combos.length) {
+      L.push('*Combos*');
+      combos.forEach(function (l) {
+        L.push('• ' + l.p.name + ': ' + qtyText(l.p, l.q) + ' × ' + money(l.p.price) + ' = ' + money(l.sub) +
+          ' (ahorrás ' + money((l.p.was - l.p.price) * l.q) + ')');
+      });
+      L.push('');
+    }
+
+    if (sueltos.length) L.push('Subtotal sueltos: ' + money(c.sueltos));
+    if (combos.length) {
+      L.push('Subtotal combos: ' + money(c.combos));
+      L.push('Ahorro por combos (ya incluido): ' + money(c.ahorro));
+    }
+    L.push('*TOTAL: ' + money(c.total) + '*');
+    L.push('');
+    L.push('Precios vigentes al ' + PRICE_DATE + '.');
+    return L.join('\n');
+  }
+
+  function renderSend(c) {
+    var b = els.sendBtn, hint = els.sendHint, reason = '';
+    if (!c.lines.length) reason = 'Agregá productos para armar tu pedido.';
+    else if (c.missing > 0) reason = 'Sumá ' + money(c.missing) + ' más en combos para habilitar el envío.';
+
+    if (reason) {
+      b.removeAttribute('href');
+      b.setAttribute('aria-disabled', 'true');
+      b.classList.add('is-disabled');
+      hint.textContent = reason;
+      hint.className = 'hint warn';
+    } else {
+      b.href = 'https://wa.me/' + WA_NUMBER + '?text=' + encodeURIComponent(buildMessage(c));
+      b.removeAttribute('aria-disabled');
+      b.classList.remove('is-disabled');
+      hint.textContent = 'Se abre WhatsApp con tu pedido listo para enviar.';
+      hint.className = 'hint';
+    }
+  }
+
+  function validateForm() {
+    var f = formValues();
+    var checks = [
+      { el: els.fNombre, ok: f.nombre.length > 1, msg: 'Ingresá tu nombre o el de tu comercio.' },
+      { el: els.fTipo,   ok: !!f.tipo,            msg: 'Elegí el tipo de cliente.' },
+      { el: els.fZona,   ok: f.zona.length > 2,   msg: 'Indicá la dirección o zona de entrega.' }
+    ];
+    var first = null;
+    checks.forEach(function (k) {
+      var errEl = document.querySelector('[data-err="' + k.el.id + '"]');
+      errEl.textContent = k.ok ? '' : k.msg;
+      k.el.classList.toggle('invalid', !k.ok);
+      if (!k.ok && !first) first = k.el;
+    });
+    if (first) { first.focus(); return false; }
+    return true;
+  }
+
+  /* =====================================================================
+     ACTUALIZACIÓN GENERAL
+     ===================================================================== */
+  function refresh() {
+    var c = calc();
+    renderBar(c);
+    if (!els.drawer.hidden) renderDrawer(c);
+    save();
+  }
+
+  function setQty(id, q) {
+    q = Math.round(q * 10) / 10;
+    if (q <= 0) delete cart[id];
+    else cart[id] = Math.min(q, 999);
+    updateCardZone(id);
+    refresh();
+  }
+
+  function openDrawer() {
+    renderDrawer(calc());
+    els.overlay.hidden = false;
+    els.drawer.hidden = false;
+    document.body.classList.add('no-scroll');
+    els.closeCart.focus();
+  }
+
+  function closeDrawer() {
+    els.overlay.hidden = true;
+    els.drawer.hidden = true;
+    document.body.classList.remove('no-scroll');
+    if (!els.cartBar.hidden) els.openCart.focus();
+  }
+
+  /* =====================================================================
+     EVENTOS
+     ===================================================================== */
+  function onClick(e) {
+    var t = e.target.closest('[data-act]');
+    if (!t) return;
+    var act = t.getAttribute('data-act');
+    var id = t.getAttribute('data-id');
+    var p = id ? byId[id] : null;
+    var inDrawer = els.drawer.contains(t);
+
+    if (act === 'tab') { setTab(t.getAttribute('data-tab'), true); return; }
+    if (act === 'open') { openDrawer(); return; }
+    if (act === 'close') { closeDrawer(); return; }
+    if (act === 'goto-tab') { closeDrawer(); setTab(t.getAttribute('data-tab'), true); return; }
+    if (act === 'clear') {
+      cart = {};
+      renderCatalog();
+      refresh();
+      closeDrawer();
+      return;
+    }
+    if (!p) return;
+
+    var cur = cart[id] || 0;
+    if (act === 'add') setQty(id, 1);
+    else if (act === 'inc') setQty(id, cur + stepOf(p));
+    else if (act === 'dec') setQty(id, cur - stepOf(p));
+    else if (act === 'rm') setQty(id, 0);
+
+    // devolver el foco al mismo botón (teclado / lector de pantalla)
+    var scope = inDrawer ? els.drawer : els.catalog;
+    var focusAct = act === 'add' ? 'inc' : act;
+    var again = scope.querySelector('[data-act="' + focusAct + '"][data-id="' + id + '"]');
+    if (again && act !== 'rm') again.focus();
+  }
+
+  function onInput(e) {
+    var el = e.target;
+    if (el.classList && el.classList.contains('invalid')) {
+      el.classList.remove('invalid');
+      var errEl = document.querySelector('[data-err="' + el.id + '"]');
+      if (errEl) errEl.textContent = '';
+    }
+    renderSend(calc());
+    save();
+  }
+
+  function onSendClick(e) {
+    var c = calc();
+    if (!c.lines.length || c.missing > 0) { e.preventDefault(); return; }
+    if (!validateForm()) { e.preventDefault(); return; }
+    renderSend(c);   // asegura que el mensaje use los datos más recientes
+  }
+
+  function init() {
+    els = {
+      catalog: $('catalog'), catalogTop: $('catalogTop'), tabNote: $('tabNote'),
+      cartBar: $('cartBar'), cbProgress: $('cbProgress'), cbMsg: $('cbMsg'), cbFill: $('cbFill'),
+      cbCount: $('cbCount'), cbTotal: $('cbTotal'), cbSave: $('cbSave'), openCart: $('openCart'),
+      overlay: $('overlay'), drawer: $('drawer'), closeCart: $('closeCart'),
+      cartLines: $('cartLines'), minBox: $('minBox'), minMsg: $('minMsg'), minFill: $('minFill'), minGo: $('minGo'),
+      totals: $('totals'), sendBtn: $('sendBtn'), sendHint: $('sendHint'),
+      fNombre: $('fNombre'), fTipo: $('fTipo'), fZona: $('fZona')
+    };
+
+    var dates = document.querySelectorAll('[data-price-date]');
+    for (var i = 0; i < dates.length; i++) dates[i].textContent = PRICE_DATE;
+
+    load();
+    renderCatalog();
+    refresh();
+
+    document.addEventListener('click', onClick);
+    els.sendBtn.addEventListener('click', onSendClick);
+    $('orderForm').addEventListener('input', onInput);
+    $('orderForm').addEventListener('change', onInput);
+    $('orderForm').addEventListener('submit', function (e) { e.preventDefault(); });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && !els.drawer.hidden) closeDrawer();
+    });
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
+
+</script>
+</body>
+</html>
